@@ -1,4 +1,4 @@
-import { computed, inject, Service, Signal, TransferState, signal, makeStateKey, PLATFORM_ID } from "@angular/core";
+import { computed, inject, Injector, Service, Signal, TransferState, signal, makeStateKey, PLATFORM_ID } from "@angular/core";
 import { DOCUMENT, isPlatformServer } from "@angular/common";
 import { MISSING_TRANSLATION_HANDLER, TRANSLATION_CONFIG, TranslationDictionary } from "../tokens/translation";
 import { TranslationStorageService } from "./translationStorageService";
@@ -27,7 +27,7 @@ export class TraducteurCoreService
     private idPlateforme = inject(PLATFORM_ID);
     private translationStorageServ = inject(TranslationStorageService);
     private document = inject(DOCUMENT);
-    private router = inject(Router, { optional: true });
+    private injector = inject(Injector);
     private transferState = inject(TransferState);
 
     private cache = new Map<string, TranslationDictionary>();
@@ -348,9 +348,13 @@ export class TraducteurCoreService
         const urlNomParam = this.TRANSLATION_CONFIG?.urlParam;
         const indexRouteParam = this.TRANSLATION_CONFIG?.pathIndex;
 
-        if (this.router && (urlNomParam || indexRouteParam != undefined))
+        const router = (urlNomParam || indexRouteParam != undefined)
+            ? this.injector.get(Router, null, { optional: true })
+            : null;
+
+        if (router)
         {
-            this.router.events.pipe(
+            router.events.pipe(
                 filter((event): event is NavigationEnd => event instanceof NavigationEnd)
             ).subscribe((event: NavigationEnd) =>
             {
@@ -359,14 +363,14 @@ export class TraducteurCoreService
                 // On cherche d'abord dans les paramètres (?lang=fr)
                 if (urlNomParam)
                 {
-                    const urlTree = this.router!.parseUrl(event.urlAfterRedirects);
+                    const urlTree = router.parseUrl(event.urlAfterRedirects);
                     langUrl = urlTree.queryParams[urlNomParam];
                 }
 
                 // 2. Sinon, on cherche dans le chemin de l'URL (/fr/...)
                 if (!langUrl && indexRouteParam !== undefined)
                 {
-                    const urlTree = this.router!.parseUrl(event.urlAfterRedirects);
+                    const urlTree = router.parseUrl(event.urlAfterRedirects);
 
                     // Le premier segment root est souvent vide, donc on décale
                     const segments = urlTree.root.children['primary']?.segments;
