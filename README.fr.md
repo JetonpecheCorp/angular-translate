@@ -526,7 +526,9 @@ import { TranslateTitleStrategy } from '@jetonpeche/angular-translate';
 
 const routes: Routes = [
   // La clé 'PAGE.HOME_TITLE' sera traduite automatiquement !
-  { path: 'home', component: HomeComponent, title: 'PAGE.HOME_TITLE' } 
+  { path: 'home', component: HomeComponent, title: 'PAGE.HOME_TITLE' },
+  // Définissez data.titleIgnore à true pour appliquer le titre brut sans le traduire
+  { path: 'about', component: AboutComponent, title: 'Mon Titre Brut', data: { titleIgnore: true } }
 ];
 
 export const appConfig: ApplicationConfig = {

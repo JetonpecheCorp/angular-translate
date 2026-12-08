@@ -1,6 +1,6 @@
 import { effect, inject, Injector, Service } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterStateSnapshot, TitleStrategy, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, PRIMARY_OUTLET, RouterStateSnapshot, TitleStrategy, Router } from '@angular/router';
 import { TraducteurCoreService } from '../services/TraducteurCoreService';
 import { TranslationKey } from '../tokens/auto-complete-key';
 
@@ -37,10 +37,32 @@ export class TranslateTitleStrategy extends TitleStrategy
         
         if (titleKey) 
         {
+            if (this.shouldIgnoreTitle(snapshot)) 
+            {
+                this.title.setTitle(titleKey);
+                return;
+            }
+
             // Traduit la clé passée dans la route
             const translateServ = this.injector.get(TraducteurCoreService);
             const translatedTitle = translateServ.instant(titleKey as TranslationKey);
             this.title.setTitle(translatedTitle);
         }
+    }
+
+    private shouldIgnoreTitle(snapshot: RouterStateSnapshot): boolean
+    {
+        let route: ActivatedRouteSnapshot = snapshot.root;
+
+        while (route.children.length > 0)
+        {
+            const primaryChild = route.children.find(child => child.outlet === PRIMARY_OUTLET) ?? route.firstChild;
+            if (!primaryChild)
+                break;
+
+            route = primaryChild;
+        }
+
+        return route.data?.['titleIgnore'] === true;
     }
 }

@@ -528,7 +528,9 @@ import { TranslateTitleStrategy } from '@jetonpeche/angular-translate';
 
 const routes: Routes = [
   // The 'PAGE.HOME_TITLE' key will be translated automatically!
-  { path: 'home', component: HomeComponent, title: 'PAGE.HOME_TITLE' } 
+  { path: 'home', component: HomeComponent, title: 'PAGE.HOME_TITLE' },
+  // Set data.titleIgnore to true to apply the raw title without translating it
+  { path: 'about', component: AboutComponent, title: 'My Raw Title', data: { titleIgnore: true } }
 ];
 
 export const appConfig: ApplicationConfig = {

@@ -96,4 +96,57 @@ describe('TranslateTitleStrategy', () =>
 
         expect(title.getTitle()).toBe('Home');
     });
+
+    it('should apply route title as-is without translating when data.titleIgnore is true', async () =>
+    {
+        TestBed.configureTestingModule({
+            providers: [
+                provideRouter([
+                    {
+                        path: 'raw',
+                        component: DummyComponent,
+                        title: 'HOME.TITLE',
+                        data: { titleIgnore: true },
+                    },
+                    {
+                        path: 'parent',
+                        children: [
+                            {
+                                path: 'child',
+                                component: DummyComponent,
+                                title: 'Mon Titre Brut',
+                                data: { titleIgnore: true },
+                            },
+                        ],
+                    },
+                ]),
+                provideTranslation(
+                    { defaultLang: 'fr', persist: false },
+                    { loader: FakeTranslationLoader }
+                ),
+                { provide: TitleStrategy, useClass: TranslateTitleStrategy },
+            ],
+        });
+
+        await TestBed.inject(ApplicationInitStatus).donePromise;
+
+        const router = TestBed.inject(Router);
+        const title = TestBed.inject(Title);
+        const translationService = TestBed.inject(TranslationService);
+
+        await router.navigateByUrl('/raw');
+        TestBed.tick();
+
+        expect(title.getTitle()).toBe('HOME.TITLE');
+
+        await translationService.use('en');
+        TestBed.tick();
+
+        expect(title.getTitle()).toBe('HOME.TITLE');
+
+        await router.navigateByUrl('/parent/child');
+        TestBed.tick();
+
+        expect(title.getTitle()).toBe('Mon Titre Brut');
+    });
 });

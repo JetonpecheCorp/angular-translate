@@ -1,6 +1,6 @@
 {
   "name": "@jetonpeche/angular-translate",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A modern, lightweight, and Signal-based i18n translation library for Angular applications with SSR support.",
   "keywords": [
     "angular",
